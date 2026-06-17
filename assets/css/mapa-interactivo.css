@@ -1,0 +1,13 @@
+        body{
+            background-color:#f8f9fa;
+        }
+
+        #mapa{
+            height:600px;
+            border-radius:10px;
+        }
+
+        .card{
+            box-shadow:0 0 10px rgba(0,0,0,.1);
+            border:none;
+        }
