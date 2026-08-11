@@ -1,0 +1,34 @@
+body {
+    background-color: #f4f4f4;
+}
+
+.navbar-empleador {
+    background-color: #0d6efd;
+}
+
+.oferta-item {
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.oferta-item:hover {
+    background-color: #f0f6ff;
+}
+
+.oferta-item.activa {
+    background-color: #e7f1ff;
+    border-left: 4px solid #0d6efd;
+}
+
+.postulante-card {
+    border-left: 4px solid #0d6efd;
+}
+
+.badge-modalidad-Presencial { background-color: #0d6efd; }
+.badge-modalidad-Remoto     { background-color: #198754; }
+.badge-modalidad-Híbrido    { background-color: #fd7e14; }
+
+.modal-detalle .modal-header {
+    background-color: #0d6efd;
+    color: white;
+}

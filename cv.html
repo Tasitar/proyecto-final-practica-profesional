@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi perfil - Tablón de Empleo</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/cv.css">
+</head>
+<body>
+
+<nav class="navbar navbar-empleado navbar-dark mb-4">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">Tablón de Empleo · Empleado</span>
+        <div>
+            <a href="index.html" class="btn btn-light btn-sm me-2">Ver mapa de ofertas</a>
+            <button id="btnCerrarSesion" class="btn btn-outline-light btn-sm">Salir</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+
+    <div class="row g-4">
+
+        <!-- FORMULARIO DE CARGA -->
+        <div class="col-lg-7">
+
+            <div id="bloqueFormulario">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        Mi perfil / CV
+                    </div>
+                    <div class="card-body">
+
+                        <form id="formPerfil">
+
+                            <div class="mb-3">
+                                <label class="form-label">Nombre y apellido</label>
+                                <input type="text" id="nombreApellido" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Fecha de nacimiento</label>
+                                <input type="date" id="fechaNacimiento" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Dónde te alojás</label>
+                                <input type="text" id="domicilio" class="form-control"
+                                       placeholder="Barrio, ciudad" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Aptitudes</label>
+                                <textarea id="aptitudes" rows="3" class="form-control"
+                                          placeholder="Ej: manejo de Excel, atención al público, soldadura..."
+                                          required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Experiencias</label>
+                                <textarea id="experiencias" rows="4" class="form-control"
+                                          placeholder="Contá tus trabajos o experiencias anteriores"
+                                          required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100">
+                                Guardar perfil
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- PERFIL YA CARGADO -->
+            <div id="bloquePerfil" class="d-none">
+                <div class="card">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        Mi perfil / CV
+                    </div>
+                    <div class="card-body" id="datosPerfil"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- POSTULACIONES -->
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    Mis postulaciones
+                </div>
+                <div class="card-body" id="listaPostulaciones">
+                    <p class="text-muted">Cargá tu perfil primero para ver tus postulaciones.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/cv.js"></script>
+
+</body>
+</html>

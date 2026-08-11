@@ -1,128 +1,182 @@
+// ─── Protección de ruta ──────────────────────────────────────────────────────
+// El mapa lo puede ver cualquiera (empleado para postularse, empleador para publicar),
+// pero si no eligió rol todavía, lo mandamos al login.
+
+if (!Sesion.obtenerRol()) {
+    window.location.href = 'login.html';
+}
+
+const esEmpleador = Sesion.obtenerRol() === 'empleador';
+const esEmpleado  = Sesion.obtenerRol() === 'empleado';
+
 // ─── MAPA ───────────────────────────────────────────────────────────────────
- 
+
 const mapa = L.map('mapa').setView([-26.1849, -58.1731], 13);
- 
+
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19
 }).addTo(mapa);
- 
- 
+
+
 // ─── ESTADO ─────────────────────────────────────────────────────────────────
- 
-let coordSeleccionada = null;   // { lat, lng }
-let marcadorTemporal  = null;   // marcador del click actual
-const ofertas = [];             // lista de ofertas publicadas
- 
- 
+
+let coordSeleccionada = null;
+let marcadorTemporal  = null;
+
+
 // ─── COLORES POR MODALIDAD ───────────────────────────────────────────────────
- 
+
 const colores = {
     'Presencial': '#0d6efd',
     'Remoto':     '#198754',
     'Híbrido':    '#fd7e14'
 };
- 
+
 function colorDeModalidad(modalidad) {
     return colores[modalidad] ?? '#6c757d';
 }
- 
- 
-// ─── CLICK EN EL MAPA ───────────────────────────────────────────────────────
- 
+
+
+// ─── Mostrar/ocultar el formulario según el rol ─────────────────────────────
+// Solo el empleador publica ofertas. El empleado solo ve el mapa y aplica.
+
+document.addEventListener('DOMContentLoaded', () => {
+    const panelFormulario = document.getElementById('panelFormulario');
+    const avisoEmpleado    = document.getElementById('avisoEmpleado');
+
+    if (esEmpleador) {
+        panelFormulario.classList.remove('d-none');
+        avisoEmpleado.classList.add('d-none');
+    } else {
+        panelFormulario.classList.add('d-none');
+        avisoEmpleado.classList.remove('d-none');
+    }
+
+    cargarOfertasExistentes();
+});
+
+
+// ─── Cargar ofertas ya publicadas al abrir el mapa ──────────────────────────
+
+async function cargarOfertasExistentes() {
+    try {
+        const ofertas = await OfertasAPI.listar();
+        ofertas.forEach(oferta => publicarEnMapa(oferta));
+    } catch (error) {
+        console.error('No se pudieron cargar las ofertas:', error.message);
+    }
+}
+
+
+// ─── CLICK EN EL MAPA (solo tiene sentido para el empleador) ───────────────
+
 mapa.on('click', function (e) {
+    if (!esEmpleador) return;
+
     const { lat, lng } = e.latlng;
     coordSeleccionada = { lat, lng };
- 
-    // Eliminar marcador temporal anterior
+
     if (marcadorTemporal) {
         mapa.removeLayer(marcadorTemporal);
     }
- 
-    // Agregar nuevo marcador temporal (pin gris)
+
     marcadorTemporal = L.circleMarker([lat, lng], {
-        // radius: 8,
+        radius: 8,
         color: '#6c757d',
         fillColor: '#adb5bd',
         fillOpacity: 0.8,
         weight: 2
     }).addTo(mapa);
- 
+
     marcadorTemporal.bindPopup(' Ubicación seleccionada').openPopup();
- 
-    // Actualizar campo de texto
+
     const inputUbicacion = document.getElementById('ubicacion');
     inputUbicacion.value = `Lat: ${lat.toFixed(5)}, Lng: ${lng.toFixed(5)}`;
     inputUbicacion.classList.add('seleccionada');
 });
- 
- 
-// ─── FORMULARIO ─────────────────────────────────────────────────────────────
- 
-document.getElementById('formOferta').addEventListener('submit', function (e) {
-    e.preventDefault();
- 
-    // Validar que se haya seleccionado una ubicación
-    if (!coordSeleccionada) {
-        alert('Por favor, seleccioná un punto en el mapa antes de publicar.');
-        return;
-    }
- 
-    const puesto      = document.getElementById('puesto').value.trim();
-    const empresa     = document.getElementById('empresa').value.trim();
-    const modalidad   = document.getElementById('modalidad').value;
-    const descripcion = document.getElementById('descripcion').value.trim();
-    const { lat, lng } = coordSeleccionada;
- 
-    // Guardar oferta
-    const oferta = { puesto, empresa, modalidad, descripcion, lat, lng };
-    ofertas.push(oferta);
- 
-    // Publicar en el mapa
-    publicarEnMapa(oferta);
- 
-    // Limpiar formulario y estado
-    this.reset();
-    coordSeleccionada = null;
- 
-    if (marcadorTemporal) {
-        mapa.removeLayer(marcadorTemporal);
-        marcadorTemporal = null;
-    }
- 
-    const inputUbicacion = document.getElementById('ubicacion');
-    inputUbicacion.value = 'Seleccione un punto en el mapa';
-    inputUbicacion.classList.remove('seleccionada');
- 
-    // Feedback visual breve
-    mostrarToast(` Oferta "${puesto}" publicada correctamente.`);
-});
- 
- 
-// ─── PUBLICAR OFERTA EN EL MAPA ─────────────────────────────────────────────
- 
+
+
+// ─── FORMULARIO: publicar oferta (empleador) ────────────────────────────────
+
+const formOferta = document.getElementById('formOferta');
+
+if (formOferta) {
+    formOferta.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        if (!coordSeleccionada) {
+            alert('Por favor, seleccioná un punto en el mapa antes de publicar.');
+            return;
+        }
+
+        const datos = {
+            puesto:      document.getElementById('puesto').value.trim(),
+            empresa:     document.getElementById('empresa').value.trim(),
+            modalidad:   document.getElementById('modalidad').value,
+            descripcion: document.getElementById('descripcion').value.trim(),
+            latitud:     coordSeleccionada.lat,
+            longitud:    coordSeleccionada.lng
+        };
+
+        const boton = this.querySelector('button[type="submit"]');
+        boton.disabled = true;
+        boton.textContent = 'Publicando...';
+
+        try {
+            const ofertaCreada = await OfertasAPI.crear(datos);
+            publicarEnMapa(ofertaCreada);
+
+            this.reset();
+            coordSeleccionada = null;
+
+            if (marcadorTemporal) {
+                mapa.removeLayer(marcadorTemporal);
+                marcadorTemporal = null;
+            }
+
+            const inputUbicacion = document.getElementById('ubicacion');
+            inputUbicacion.value = 'Seleccione un punto en el mapa';
+            inputUbicacion.classList.remove('seleccionada');
+
+            mostrarToast(` Oferta "${ofertaCreada.puesto}" publicada correctamente.`);
+        } catch (error) {
+            alert('No se pudo publicar la oferta: ' + error.message);
+        } finally {
+            boton.disabled = false;
+            boton.textContent = 'Publicar Oferta';
+        }
+    });
+}
+
+
+// ─── PUBLICAR OFERTA EN EL MAPA (lectura, para ambos roles) ─────────────────
+
 function publicarEnMapa(oferta) {
     const color = colorDeModalidad(oferta.modalidad);
- 
-    // Círculo de zona
-    L.circle([oferta.lat, oferta.lng], {
+
+    L.circle([oferta.latitud, oferta.longitud], {
         color:       color,
         fillColor:   color,
         fillOpacity: 0.15,
-        // radius:      300,
+        radius:      300,
         weight:      1.5
     }).addTo(mapa);
- 
-    // Marcador principal
-    const marcador = L.circleMarker([oferta.lat, oferta.lng], {
-        // radius:      10,
+
+    const marcador = L.circleMarker([oferta.latitud, oferta.longitud], {
+        radius:      10,
         color:       color,
         fillColor:   color,
         fillOpacity: 0.9,
         weight:      2
     }).addTo(mapa);
- 
-    // Popup con info de la oferta
+
+    const botonAplicar = esEmpleado
+        ? `<button class="btn btn-sm btn-success w-100 mt-2" onclick="aplicarAOferta(${oferta.id})">
+               Aplicar a este empleo
+           </button>`
+        : '';
+
     const popupHTML = `
         <div class="oferta-popup">
             <h6>${oferta.puesto}</h6>
@@ -131,17 +185,40 @@ function publicarEnMapa(oferta) {
             <span class="badge" style="background-color:${color}">
                 ${oferta.modalidad}
             </span>
+            ${botonAplicar}
         </div>`;
- 
+
     marcador.bindPopup(popupHTML);
- 
-    // Centrar mapa en la nueva oferta
-    mapa.setView([oferta.lat, oferta.lng], mapa.getZoom());
 }
- 
- 
+
+
+// ─── APLICAR A UNA OFERTA (empleado) ─────────────────────────────────────────
+
+async function aplicarAOferta(ofertaId) {
+    const perfilId = Sesion.obtenerPerfilId();
+
+    if (!perfilId) {
+        alert('Primero tenés que cargar tu perfil / CV antes de postularte.');
+        window.location.href = 'cv.html';
+        return;
+    }
+
+    try {
+        await PostulacionesAPI.crear(perfilId, ofertaId);
+        mostrarToast(' Te postulaste correctamente a esta oferta.');
+        mapa.closePopup();
+    } catch (error) {
+        if (error.message.includes('Ya te postulaste')) {
+            mostrarToast('Ya te habías postulado a esta oferta.');
+        } else {
+            alert('No se pudo enviar la postulación: ' + error.message);
+        }
+    }
+}
+
+
 // ─── TOAST SIMPLE ────────────────────────────────────────────────────────────
- 
+
 function mostrarToast(mensaje) {
     const toast = document.createElement('div');
     toast.textContent = mensaje;
@@ -160,7 +237,7 @@ function mostrarToast(mensaje) {
         transition:   'opacity 0.4s'
     });
     document.body.appendChild(toast);
- 
+
     setTimeout(() => {
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 400);

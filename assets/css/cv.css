@@ -1,0 +1,28 @@
+body {
+    background-color: #f4f4f4;
+}
+
+.navbar-empleado {
+    background-color: #198754;
+}
+
+.postulacion-card {
+    border-left: 4px solid #198754;
+}
+
+.estado-badge {
+    font-size: 0.78rem;
+}
+
+.estado-Pendiente   { background-color: #6c757d; }
+.estado-Visto       { background-color: #0d6efd; }
+.estado-Contactado  { background-color: #198754; }
+.estado-Rechazado   { background-color: #dc3545; }
+
+.aviso-flotante {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+}

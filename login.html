@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablón de Empleo - Ingreso</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background-color: #f4f4f4;
+        }
+
+        .card-rol {
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .card-rol:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1 class="text-center mb-2">Tablón de Empleo</h1>
+    <p class="text-center text-muted mb-5">Elegí cómo querés ingresar</p>
+
+    <div class="row g-4 justify-content-center">
+
+        <div class="col-md-5">
+            <div class="card card-rol h-100" onclick="ingresarComo('empleado')">
+                <div class="card-body text-center py-5">
+                    <div class="fs-1 mb-3">🧑‍💼</div>
+                    <h4>Soy empleado</h4>
+                    <p class="text-muted mb-0">
+                        Cargá tu perfil y postulate a ofertas laborales en el mapa
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card card-rol h-100" onclick="ingresarComo('empleador')">
+                <div class="card-body text-center py-5">
+                    <div class="fs-1 mb-3">🏢</div>
+                    <h4>Soy empleador</h4>
+                    <p class="text-muted mb-0">
+                        Publicá ofertas y mirá quién se postuló
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="assets/js/api.js"></script>
+<script>
+    function ingresarComo(rol) {
+        Sesion.guardarRol(rol);
+
+        if (rol === 'empleado') {
+            window.location.href = 'cv.html';
+        } else {
+            window.location.href = 'empleador.html';
+        }
+    }
+</script>
+
+</body>
+</html>

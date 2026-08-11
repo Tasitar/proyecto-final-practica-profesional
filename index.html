@@ -1,11 +1,143 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Publicación de Ofertas Laborales</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <link rel="stylesheet" href="assets/css/mapa-interactivo.css">
 </head>
 <body>
-    
+
+<nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">Tablón de Empleo · Mapa</span>
+        <div>
+            <a href="cv.html" class="btn btn-light btn-sm me-2" id="linkMiPerfil">Mi perfil</a>
+            <a href="empleador.html" class="btn btn-light btn-sm me-2" id="linkPanelEmpleador">Panel empleador</a>
+            <button id="btnCerrarSesion" class="btn btn-outline-light btn-sm">Salir</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+
+    <h1 class="text-center mb-4">
+        Publicación de Oferta Laboral por Zona
+    </h1>
+
+    <div class="row g-4">
+
+        <!-- MAPA -->
+        <div class="col-lg-7">
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    Mapa de Formosa
+                </div>
+
+                <div class="card-body p-2">
+                    <div id="mapa"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FORMULARIO (solo empleador) / AVISO (solo empleado) -->
+        <div class="col-lg-5">
+
+            <div id="panelFormulario" class="d-none">
+                <div class="card">
+
+                    <div class="card-header bg-success text-white">
+                        Nueva Oferta Laboral
+                    </div>
+
+                    <div class="card-body">
+
+                        <form id="formOferta">
+
+                            <div class="mb-3">
+                                <label class="form-label">Puesto</label>
+                                <input type="text" id="puesto" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Empresa</label>
+                                <input type="text" id="empresa" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Modalidad</label>
+                                <select id="modalidad" class="form-select">
+                                    <option>Presencial</option>
+                                    <option>Remoto</option>
+                                    <option>Híbrido</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Descripción</label>
+                                <textarea id="descripcion" rows="4" class="form-control" required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Ubicación seleccionada</label>
+                                <input type="text" id="ubicacion" class="form-control" readonly
+                                       value="Seleccione un punto en el mapa">
+                            </div>
+
+                            <button class="btn btn-success w-100" type="submit">
+                                Publicar Oferta
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+            <div id="avisoEmpleado" class="d-none">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>¿Cómo postularte?</h5>
+                        <p class="text-muted">
+                            Hacé click en cualquier marcador del mapa y tocá
+                            <strong>"Aplicar a este empleo"</strong> en el popup que aparece.
+                        </p>
+                        <p class="text-muted mb-0">
+                            Asegurate de haber cargado tu perfil antes de aplicar.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/mapa-interactivo.js"></script>
+
+<script>
+    // Mostrar solo el link de navegación correspondiente al rol activo
+    document.addEventListener('DOMContentLoaded', () => {
+        const rol = Sesion.obtenerRol();
+        document.getElementById('linkMiPerfil').classList.toggle('d-none', rol !== 'empleado');
+        document.getElementById('linkPanelEmpleador').classList.toggle('d-none', rol !== 'empleador');
+    });
+
+    document.getElementById('btnCerrarSesion').addEventListener('click', () => {
+        Sesion.cerrar();
+        window.location.href = 'login.html';
+    });
+</script>
+
 </body>
 </html>

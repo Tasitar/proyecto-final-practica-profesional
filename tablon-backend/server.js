@@ -27,17 +27,17 @@ const PORT = process.env.PORT || 4000;
 async function iniciar() {
     try {
         await sequelize.authenticate();
-        console.log('✅ Conexión a MySQL establecida correctamente.');
+        console.log(' Conexión a MySQL establecida correctamente.');
 
         // Crea las tablas si no existen (sin borrar datos existentes)
         await sequelize.sync({ alter: true });
-        console.log('✅ Modelos sincronizados con la base de datos.');
+        console.log(' Modelos sincronizados con la base de datos.');
 
         app.listen(PORT, () => {
-            console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
+            console.log(` Servidor corriendo en http://localhost:${PORT}`);
         });
     } catch (error) {
-        console.error('❌ Error al conectar con la base de datos:', error.message);
+        console.error(' Error al conectar con la base de datos:', error.message);
     }
 }
 
